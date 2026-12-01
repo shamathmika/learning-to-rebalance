@@ -94,10 +94,10 @@ python train_qlearning.py --seed 0 --balance-weekends                    # sampl
 python train_qlearning.py --seed 0 --fine-time                           # split the midday time bucket at 12pm and 3pm (9,216 states)
 python train_qlearning.py --seed 0 --alpha-decay                         # decay the learning rate linearly to 0.005
 python train_qlearning.py --seed 0 --eval-only --split train             # score a saved run on training days, no retraining
-python plot_qlearning.py                                                 # needs all 6 variants for seeds 0-1-2; writes figures/qlearning_*.png
+python plot_qlearning.py                                                 # needs all 6 variants for seeds 0-4; writes figures/qlearning_*.png
 ```
 
-The reported variant (`--balance-weekends --fine-time`) had the lowest lost trips on training days. Results vary a lot by seed, so always compare means over seeds.
+The reported variant (`--balance-weekends --alpha-decay`) had the lowest mean lost trips on training days over 5 seeds. With 3 seeds it was `--balance-weekends --fine-time`. Results vary a lot by seed, so always compare means over seeds.
 
 ## All methods
 
@@ -110,14 +110,14 @@ python compare_methods.py                                                # needs
 `data/raw/`, `data/processed/` and `results/` aren't in git, so a fresh clone starts with the three data commands above. Then, in bash (zsh doesn't split `$flags` into separate arguments):
 
 ```
-for seed in 0 1 2; do
+for seed in 0 1 2 3 4; do
   for flags in "" "--balance-weekends" "--fine-time" "--alpha-decay" "--balance-weekends --fine-time" "--balance-weekends --alpha-decay"; do
     python train_qlearning.py --seed $seed $flags                        # trains and scores on test days
     python train_qlearning.py --seed $seed $flags --eval-only --split train
   done
   OMP_NUM_THREADS=1 python train_dqn.py --seed $seed --balance-weekends
-  OMP_NUM_THREADS=1 python train_ppo.py --seed $seed
 done
+for seed in 0 1 2; do OMP_NUM_THREADS=1 python train_ppo.py --seed $seed --timesteps 3000000; done
 
 python plot_qlearning.py                                                 # Q-learning variants table and figures
 python analyze_qlearning.py                                              # training-day scores, curve values, time-of-day losses, seed behavior

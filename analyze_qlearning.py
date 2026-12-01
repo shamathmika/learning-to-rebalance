@@ -1,6 +1,6 @@
 """Prints the Q-learning numbers quoted in the report that the plots and tables don't.
 
-Needs all 6 variants for seeds 0-1-2 in results/, each also scored on training days
+Needs all 6 variants for seeds 0-4 in results/, each also scored on training days
 with --eval-only --split train.
 
     python analyze_qlearning.py
