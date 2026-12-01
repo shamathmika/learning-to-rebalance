@@ -34,7 +34,7 @@ def run_names(seed):
     }
 
 
-def typical_weekday(env, seed):
+def representative_weekday(env, seed):
     lost = {"No rebalancing": evaluate(no_rebalance)[:, 1], "Greedy": evaluate(greedy)[:, 1]}
     lost.update({n: np.load(train_dqn.RESULTS / f"{r}_test.npz")["rows"][:, 1] for n, r in run_names(seed).items()})
     weekdays = np.flatnonzero(env.weekdays)
@@ -77,7 +77,7 @@ def main():
     args = p.parse_args()
 
     env = BikeRebalanceEnv(split = "test")
-    day = args.day if args.day is not None else typical_weekday(env, args.seed)
+    day = args.day if args.day is not None else representative_weekday(env, args.seed)
     stations = pd.read_csv(DEMAND.parent / "stations.csv").set_index("station_id").loc[env.station_ids]
     x, y = stations.lon.to_numpy(), stations.lat.to_numpy()
 
@@ -141,7 +141,7 @@ def main():
     date = pd.Timestamp(env.dates[day]).strftime("%a %b %-d, %Y")
 
     def draw(t):
-        clock.set_text(f"One typical test weekday ({date}), {t // 2:02d}:{30 * (t % 2):02d}")
+        clock.set_text(f"One representative test weekday ({date}), {t // 2:02d}:{30 * (t % 2):02d}")
         for name, dots, path, van, title in maps:
             f = runs[name][t]
             dots.set_array(f["bikes"] / env.capacity)
