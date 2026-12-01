@@ -10,7 +10,7 @@ from bike_rebalance_env import BikeRebalanceEnv
 from plot_results import BLUES, COLORS, FIGURES, INK, MUTED, SURFACE, daily_reward, style, summary
 from train_qlearning import RESULTS, run_name
 
-SEEDS = [0, 1, 2]
+SEEDS = [0, 1, 2, 3, 4]
 VARIANTS = {
     "Q-learning": (False, False, False),
     "Q-learning + weekend balancing": (True, False, False),
@@ -20,7 +20,7 @@ VARIANTS = {
     "Q-learning + weekend balancing + alpha decay": (True, False, True),
 }
 # lowest lost trips on training days, chosen before any variant was evaluated on test days
-SELECTED = "Q-learning + weekend balancing + fine time"
+SELECTED = "Q-learning + weekend balancing + alpha decay"
 COLORS = {**COLORS, "Q-learning": "#7a4fc9", SELECTED: "#00a3b8"}
 
 

@@ -17,21 +17,22 @@ from baselines import evaluate, greedy, no_rebalance
 from plot_results import FIGURES, INK, MUTED, SURFACE, style, summary
 from train_dqn import RESULTS
 
-SEEDS = [0, 1, 2]
 BOOTSTRAPS = 10_000
+# label: (run name pattern, seeds)
 METHODS = {
-    "Q-learning + weekend balancing + fine time": "qlearning_wb_fine_seed{}",
-    "PPO": "ppo_ent0.01_seed{}",
-    "DQN + weekend balancing": "dqn_wb_seed{}",
+    "Q-learning + weekend balancing + alpha decay": ("qlearning_wb_ad_seed{}", [0, 1, 2, 3, 4]),
+    "PPO, 3M steps": ("ppo_ent0.01_3M_seed{}", [0, 1, 2]),
+    "DQN + weekend balancing": ("dqn_wb_seed{}", [0, 1, 2, 3, 4]),
 }
 COLORS = {
-    "No rebalancing": "#2a78d6", "Greedy": "#eb6834", "Q-learning + weekend balancing + fine time": "#00a3b8",
-    "PPO": "#7a5af5", "DQN + weekend balancing": "#e87ba4",
+    "No rebalancing": "#2a78d6", "Greedy": "#eb6834", "Q-learning + weekend balancing + alpha decay": "#00a3b8",
+    "PPO, 3M steps": "#7a5af5", "DQN + weekend balancing": "#e87ba4",
 }
 
 
 def load_methods():
-    files = {label: [RESULTS / f"{pattern.format(s)}_test.npz" for s in SEEDS] for label, pattern in METHODS.items()}
+    files = {label: [RESULTS / f"{pattern.format(s)}_test.npz" for s in seeds]
+             for label, (pattern, seeds) in METHODS.items()}
     missing = [f.name for paths in files.values() for f in paths if not f.exists()]
     if missing:
         raise SystemExit(f"missing from results/: {', '.join(missing)}")
